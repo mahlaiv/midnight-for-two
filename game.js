@@ -64,7 +64,7 @@ if(type===undefined){present('board','<div class=compact>'+dial(round,'🎄','Д
 used.push(type);
 if(val(me,'play')===undefined){mini();return}
 if(val(other,'play')===undefined){present('waiting',waitFor());return}
-let d=val(me,'die'),e=val(me,'extra'),bonus=bonusOf(me),hint=type===4?'Слово — '+words[round%6].split('|')[val(round%2,'word')]:type===2?'Мандарин під № '+(val(round%2,'play')+1):type===7?'Ставки '+val(me,'play')+' проти '+val(other,'play'):'';
+let d=val(me,'die'),e=val(me,'extra'),bonus=bonusOf(me),hint=type===4?'Слово — '+words[round%6].split('|')[val(round%2,'word')]:type===2?'Мандарин у схованці № '+(val(round%2,'play')+1):type===7?'Ставки '+val(me,'play')+' проти '+val(other,'play'):'';
 let summary='<p>'+hint+'<br>Бонус сили <b>+'+bonus+'</b> • Суперник +'+bonusOf(other)+'</p>';
 if(!d){present('dice',panel(games[type],'Кубик долі',summary+die(6)+gold('Кинути кубик','roll()')));return}
 if(e===undefined){present('risk',panel('Азарт','Забрати чи ризикнути?',die(d)+summary+gold('Залишити '+(bonus+d)+' сили',"act('extra',0)")+button('Ще один кубик','roll(true)')+'<p class=fine>3–6 додаються. На 1 чи 2 обидва кубики згорять. Бонус збережеться.</p>'));return}
@@ -78,18 +78,18 @@ let spells=['💎 Видобуток','🦊 Крадіжка','🪞 Дзерка
 if(present('result'+!!val(me,'ready'),panel('Закляття розкрито',next[me]>next[other]?'Ти попереду!':next[me]===next[other]?'Нічия!':'Час для реваншу',[me,other].map(i=>'<p>'+esc(players[i].name)+' • '+spells[val(i,'spell')]+' ('+power(i)+')<br><b>'+points[i]+' → '+next[i]+' ♦</b></p>').join('')+(val(me,'ready')?'Чекаємо на суперника…':gold(round===11?'Зустріти Новий рік':'Наступні двері →',"act('ready',1)"))))){burst();sound(880)}return}
 points=next
 }
-if(show('end',scores(points)+leia+panel('З Новим роком!','👑 '+(points[me]===points[other]?'Дві корони':esc(players[points[0]>points[1]?0:1].name)),'<p>Лея розірвала прокляття! Переможець загадує бажання для двох. Скріпіть угоду обіймами.</p>'+gold('Нова дуель','location.href=base')))){timer=setInterval(burst,1150);burst()}
+if(show('end',scores(points)+leia+panel('З Новим роком!','👑 '+(points[me]===points[other]?'Дві корони':esc(players[points[0]>points[1]?0:1].name)),'<p>Лея розірвала прокляття! Переможець загадує бажання для двох. Скріпіть угоду обіймами.</p>'+gold('Нова дуель','location.href=base')))){timer=setInterval(()=>{burst(w*(.2+rand()*.6),h*(.12+rand()*.45));sound(450+rand()*500)},1150);burst()}
 }
-function mini(){
+function mini(){if(screen===round+"active")return;
 let tag='Випробування '+(round+1),title=games[type],lead=round%2===me,opts=(arr,k='play')=>arr.map((x,i)=>button(x,"act('"+k+"',"+i+")")).join('');
-if(type===2){present('orange'+val(other,'play'),panel(tag,title,'<div style="font-size:54px">🍊</div><p>'+(lead?'Сховай чарівний мандарин. Переконай суперника, що знаєш, де він. Можна брехати!':'Спитай, де мандарин. Суперник може блефувати. Вгадай схованку!')+'</p>'+(lead||val(other,'play')!==undefined?opts(['🎁 Під ялинкою','🧦 У шкарпетці','⛄ У сніговику']):'Чекай, поки його сховають…')+'<p class=fine>Хто перехитрить іншого, отримує +3 сили.</p>'));return}
+if(type===2){present('orange'+val(other,'play'),panel(tag,title,'<div style="font-size:54px">🍊</div><p>'+(lead?'Сховай чарівний мандарин. Назви супернику схованку вголос. Можна брехати!':'Спитай, де мандарин. Суперник може блефувати. Вгадай схованку!')+'</p>'+(lead||val(other,'play')!==undefined?opts(['🎁 Під ялинкою','🧦 У шкарпетці','⛄ У сніговику']):'Чекай, поки його сховають…')+'<p class=fine>Хто перехитрить іншого, отримує +3 сили.</p>'));return}
 if(type===4){
 let arr=words[round%6].split('|');
-if(lead&&val(me,'word')===undefined)act('word',dice()%4)
+if(lead&&val(me,'word')===undefined)act('word',Math.floor(rand()*4))
 else if(lead)present('toast',panel(tag,title,'<p>Таємне слово</p><h2>'+arr[val(me,'word')]+'</h2><p>Виголоси вголос новорічний тост із чотирьох речень. Вплети всі чотири слова, замаскувавши таємне.</p>'+arr.join(' • ')+gold('Тост виголошено',"act('play',0)")))
 else present('guess'+val(other,'play'),panel(tag,title,'<p>Слухай тост. Яке слово суперник намагається замаскувати? Вгадай і забери +3. Помилишся — бонус у суперника.</p>'+(val(other,'play')===undefined?'🥂 Дочекайся кінця тосту…':opts(arr))));return}
 if(type===7){present('bid',panel(tag,title,leia+'<p>Лея принесла 6 одиниць сили. Зробіть таємні ставки. Вища ставка виграє решту сили, нижча — нічого. Нічия дає обом +1.</p><div class=grid>'+opts([0,1,2,3,4,5].map(x=>'Ставка '+x+'<em>Виграш +'+(6-x)+'</em>'))+'</div>'));return}
-let desc={0:'Лови подарунки 🎁 і мандарини 🍊. Бомби 💣 забирають 2 улови. Кожні 3 улови дають +1 сили.',1:'Запам’ятай послідовність новорічних рун і повтори її. Кожні дві правильні руни дають +1 сили.',3:'Зупини стрілку в золотому центрі тричі. Кожне влучання дає +1 сили.',5:'Лея пробіжить по снігу. Запам’ятай усі шість слідів по порядку. Кожна пара вірних кроків дає +1 сили.',6:'Звір прорвався крізь поле! Розбий 9 крижаних печаток ❄. Не чіпай прокляті черепи 💀, вони забирають 2 влучання. Кожні 3 печатки дають +1 сили.'}
+let desc={0:'Лови подарунки 🎁 і мандарини 🍊. Бомби 💣 забирають 2 улови. Кожні 3 улови дають +1 сили.',1:'Запам’ятай послідовність новорічних рун і повтори її. Кожні дві правильні руни дають +1 сили.',3:'Зупини стрілку в золотому центрі тричі. Кожне влучання дає +1 сили.',5:'Лея пробіжить по снігу. Запам’ятай усі шість слідів по порядку. Кожна пара правильних кроків дає +1 сили.',6:'Звір прорвався крізь поле! Розбий 9 крижаних печаток ❄. Не чіпай прокляті черепи 💀, вони забирають 2 влучання. Кожні 3 печатки дають +1 сили.'}
 present('intro',panel(tag,title,type===6?'<div class=attack>'+beast+'</div>':'<div style="font-size:58px">'+({0:'🎁',1:'🔮',3:'⏳',5:leia})[type]+'</div>')+'<div class=card><p>'+desc[type]+'</p>'+gold('Почати','startMini()')+'</div>')
 }
 let hit=0,step=0,pos=0,seq=[],active=false;
@@ -102,9 +102,10 @@ if(type===1||type===5){
 let icons=type===1?['🎄','🔔','🎁','⭐']:['↖','↗','↙','↘'];seq=Array.from({length:6},(_,i)=>seed('seq'+i)%4);
 z.innerHTML='<div class=grid>'+icons.map((x,i)=>button(x,'tap('+i+')')).join('')+'</div>';let bs=z.querySelectorAll('button');active=false;let i=-1;timer=setInterval(()=>{bs.forEach((b,k)=>{b.className='';b.textContent=icons[k]});if(++i===12){clearInterval(timer);active=true;c.textContent='Повтори';return}if(i%2===0){let n=seq[i/2];bs[n].className='gold';if(type===5)bs[n].textContent='🐾';sound(400+n*100);c.textContent=i/2+1+' / 6'}},360);return}
 z.innerHTML='<div class=arena id=arena></div>';let arena=$('arena'),items=[],boss=type===6;timer=setInterval(()=>{let elapsed=performance.now()-t;c.textContent=Math.ceil((12000-elapsed)/1000)+' с · '+hit+' / 9';if(elapsed>=12000||hit>=9){hit=Math.floor(hit/3);done();return}
-if(elapsed>step*440){let bad=seed('bad'+step)%4===0,b=document.createElement('button');b.className='orb';b.textContent=bad?(boss?'💀':'💣'):boss?'❄':step%2?'🍊':'🎁';b.onpointerdown=()=>{if(!b.isConnected)return;b.remove();hit=Math.max(0,hit+(bad?-2:1));sound(bad?120:970);if(!bad&&hit%3===0)burst()};arena.append(b);items.push({b,x:15+seed('x'+step)%70,start:elapsed});step++}
+if(elapsed>step*440){let bad=step%4===seed('bad'+Math.floor(step/4))%4,b=document.createElement('button');b.className='orb';b.textContent=bad?(boss?'💀':'💣'):boss?'❄':step%2?'🍊':'🎁';b.onpointerdown=()=>{if(!b.isConnected)return;b.remove();hit=Math.max(0,hit+(bad?-2:1));sound(bad?120:970);if(!bad&&hit%3===0)burst()};arena.append(b);items.push({b,x:15+seed('x'+step)%70,start:elapsed});step++}
 items=items.filter(({b,x,start})=>{let age=(elapsed-start)/(boss?1390:1890);if(age>=1)b.remove();b.style.top=(boss?110-120*age:age*120-10)+'%';b.style.left=(x+7*Math.sin(age*7))+'%';return b.isConnected})},25)}
 function tap(i){if(!active)return;let yes=seq[step++]===i;if(yes)hit++;$('count').textContent=(yes?'✓ ':'× ')+step+' / 6';if(step===6){hit=Math.floor(hit/2);done()}}
 function stopPin(){if(!active)return;let yes=Math.abs(pos-50)<=11;if(yes)hit++;$('count').textContent=(yes?'✓ ':'× ')+ ++step+' / 3';if(step===3)done()}
 render();if(room&&mine.name)connect()
+
 
